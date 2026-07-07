@@ -1,0 +1,8 @@
+# '집으로' robots.txt — 프로젝트의 public/ 폴더에 복사하세요.
+# 첫 화면(랜딩)은 색인 허용, 로그인 후 일기 화면은 어차피 JS 렌더링 +
+# 인증 뒤에 있어 크롤러가 내용을 볼 수 없습니다.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://jibeuro.vercel.app/sitemap.xml

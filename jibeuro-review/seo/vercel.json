@@ -1,0 +1,14 @@
+{
+  "$comment": "'집으로' 보안 헤더 — 프로젝트 루트에 vercel.json으로 복사하세요. 이미 vercel.json이 있다면 headers 항목만 병합하세요.",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    }
+  ]
+}

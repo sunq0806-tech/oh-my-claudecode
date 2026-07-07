@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- '집으로' sitemap.xml — 프로젝트의 public/ 폴더에 복사하세요.
+     공개 페이지는 랜딩 하나뿐이므로 URL 1개면 충분합니다. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://jibeuro.vercel.app/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
