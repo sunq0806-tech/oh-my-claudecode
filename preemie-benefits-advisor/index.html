@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이른둥이 지원 내비게이터</title>
+</head>
+<body>
+<!-- ARTIFACT-START -->
+<style>
+:root{
+  --bg:#FBFAF7; --surface:#FFFFFF; --ink:#26333B; --ink-soft:#5B6B74; --line:#E4E1D8;
+  --accent:#0E6E63; --accent-soft:#E4F0ED; --accent-ink:#0A554C;
+  --urgent:#C2452D; --urgent-soft:#F9E9E4; --warn:#A9731B; --warn-soft:#F7EEDD;
+  --ok:#2E7D4F; --ok-soft:#E7F1E9; --muted:#8A968F; --muted-soft:#F0EFEA;
+  --shadow:0 1px 2px rgba(38,51,59,.06),0 4px 14px rgba(38,51,59,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141D21; --surface:#1C272C; --ink:#E8ECEA; --ink-soft:#9FB0AC; --line:#2C3A40;
+    --accent:#5BBFAF; --accent-soft:#1E3833; --accent-ink:#8AD6C9;
+    --urgent:#E5735B; --urgent-soft:#3A241F; --warn:#D9A24C; --warn-soft:#37301F;
+    --ok:#6FBF8D; --ok-soft:#1F3327; --muted:#6E7D77; --muted-soft:#232E32;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#FBFAF7; --surface:#FFFFFF; --ink:#26333B; --ink-soft:#5B6B74; --line:#E4E1D8;
+  --accent:#0E6E63; --accent-soft:#E4F0ED; --accent-ink:#0A554C;
+  --urgent:#C2452D; --urgent-soft:#F9E9E4; --warn:#A9731B; --warn-soft:#F7EEDD;
+  --ok:#2E7D4F; --ok-soft:#E7F1E9; --muted:#8A968F; --muted-soft:#F0EFEA;
+  --shadow:0 1px 2px rgba(38,51,59,.06),0 4px 14px rgba(38,51,59,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#141D21; --surface:#1C272C; --ink:#E8ECEA; --ink-soft:#9FB0AC; --line:#2C3A40;
+  --accent:#5BBFAF; --accent-soft:#1E3833; --accent-ink:#8AD6C9;
+  --urgent:#E5735B; --urgent-soft:#3A241F; --warn:#D9A24C; --warn-soft:#37301F;
+  --ok:#6FBF8D; --ok-soft:#1F3327; --muted:#6E7D77; --muted-soft:#232E32;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  line-height:1.6; font-size:15.5px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+header.hero{padding:40px 0 8px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:.35em 0 .3em;text-wrap:balance}
+.lede{color:var(--ink-soft);max-width:38em;margin:0}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 4px}
+h3{font-size:16px;font-weight:700;margin:0}
+fieldset{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:20px 22px 22px;margin:0 0 18px;min-width:0}
+legend{font-weight:800;font-size:15px;padding:0 8px;letter-spacing:-.01em}
+.hint{font-size:13px;color:var(--ink-soft);margin:2px 0 0}
+.grid{display:grid;gap:14px 18px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600;color:var(--ink)}
+input[type=date],input[type=number],input[type=text],select{
+  font:inherit;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;
+}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-size:13px;cursor:pointer;background:var(--bg);user-select:none;font-weight:500}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.babies{display:grid;gap:10px;margin-top:10px}
+.babyrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px 16px;align-items:center;
+  border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.babyrow b{font-size:13.5px;white-space:nowrap}
+.babyrow label.inline{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);padding:11px 20px;font-weight:700;background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] button.primary,
+button.primary{color:#fff}
+@media (prefers-color-scheme: dark){ button.primary{color:#10201D} }
+:root[data-theme="dark"] button.primary{color:#10201D}
+:root[data-theme="light"] button.primary{color:#fff}
+button.ghost{background:transparent}
+#report{display:none;margin-top:34px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0 26px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.tile .n{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .l{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.tile.u .n{color:var(--urgent)}
+.tile.a .n{color:var(--accent)}
+.sec{margin:34px 0 0}
+.sec > p.hint{margin-bottom:14px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:16px 18px 14px 22px;margin:0 0 12px;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--muted)}
+.card.u::before{background:var(--urgent)}
+.card.w::before{background:var(--warn)}
+.card.g::before{background:var(--ok)}
+.card.c::before{background:var(--warn)}
+.card.done{opacity:.55}
+.card.done .t h3{text-decoration:line-through}
+.card .t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.badge{font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 8px;letter-spacing:.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge.u{background:var(--urgent-soft);color:var(--urgent)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.badge.g{background:var(--ok-soft);color:var(--ok)}
+.badge.m{background:var(--muted-soft);color:var(--ink-soft)}
+.badge.a{background:var(--accent-soft);color:var(--accent-ink)}
+.amount{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent-ink);white-space:nowrap}
+.card .meta{font-size:13px;color:var(--ink-soft);margin:6px 0 0}
+.card .meta b{color:var(--ink)}
+.card ul.why{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-soft)}
+.card ul.why li{margin:2px 0}
+.card details{margin-top:9px;font-size:13.5px}
+.card details summary{cursor:pointer;font-weight:700;color:var(--accent-ink);list-style:none}
+.card details summary::before{content:"▸ "}
+.card details[open] summary::before{content:"▾ "}
+.card details ul{margin:6px 0 0;padding-left:18px}
+.card .doneRow{display:flex;justify-content:flex-end;margin-top:8px}
+.card .doneRow label{display:inline-flex;gap:7px;align-items:center;font-size:13px;color:var(--ink-soft);cursor:pointer;font-weight:600}
+.progress{height:8px;background:var(--muted-soft);border-radius:99px;overflow:hidden;margin:2px 0 5px}
+.progress .bar{height:100%;background:var(--accent);width:0%;transition:width .3s ease}
+.ptext{font-size:12.5px;color:var(--ink-soft);margin:0 0 14px;font-variant-numeric:tabular-nums}
+.tl{border-left:2px solid var(--line);margin:14px 0 0 7px;padding-left:22px;display:grid;gap:22px}
+.tl .ph{position:relative}
+.tl .ph::before{content:"";position:absolute;left:-29px;top:5px;width:12px;height:12px;border-radius:50%;
+  background:var(--accent);border:3px solid var(--bg)}
+.tl .ph .when{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.tl .ph h3{margin:2px 0 6px}
+.tl .ph ol{margin:0;padding-left:18px;font-size:14px;color:var(--ink-soft)}
+.tl .ph ol li{margin:3px 0}
+.tl .ph ol li b{color:var(--ink)}
+.note{background:var(--muted-soft);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--ink-soft);margin-top:30px}
+.hiddenCards{margin-top:16px}
+.hiddenCards summary{cursor:pointer;font-size:13.5px;color:var(--ink-soft);font-weight:700}
+footer.print-note{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  .wrap{max-width:100%;padding:0}
+  form,.actions,.doneRow,button{display:none !important}
+  #report{display:block !important;margin-top:0}
+  .card,.tile,fieldset{box-shadow:none;break-inside:avoid}
+  footer.print-note{display:block;font-size:10px;color:#555;margin-top:16px}
+}
+@media (prefers-reduced-motion: no-preference){
+  .card{animation:rise .25s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+@media (max-width:560px){
+  .babyrow{grid-template-columns:1fr 1fr}
+}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">이른둥이 가정을 위한 안내</div>
+  <h1>이른둥이 지원 내비게이터</h1>
+  <p class="lede">미숙아를 출산한 가정의 상황을 입력하면, 정부·서울시·강남구 지원사업 중 받을 수 있는 것을
+  <b>맞춤 리포트 · 마감일 체크리스트 · 성장 로드맵</b>으로 정리해 드립니다.
+  입력 내용은 이 브라우저 밖으로 전송되지 않습니다.</p>
+</header>
+
+<form id="f" onsubmit="return false">
+  <fieldset>
+    <legend>거주지</legend>
+    <div class="grid c2">
+      <label class="f">거주 지역
+        <select id="region">
+          <option value="gangnam">서울 강남구</option>
+          <option value="seoul">서울 (강남구 외)</option>
+          <option value="other">그 외 지역</option>
+        </select>
+      </label>
+      <label class="f">출생일 기준, 부 또는 모가 해당 자치구에 1년 이상 계속 거주했나요?
+        <select id="res1y">
+          <option value="yes">예 (1년 이상)</option>
+          <option value="no">아니오 (1년 미만)</option>
+          <option value="unknown" selected>잘 모르겠어요</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">자치구 출산지원금·산후건강관리비용 환급은 거주 기간 요건이 있습니다. 주민등록초본(주소 변동 이력 포함)으로 확인할 수 있어요.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>아기 정보</legend>
+    <div class="grid c3">
+      <label class="f">출생일 <input type="date" id="birthDate" required></label>
+      <label class="f">재태 주수 <input type="number" id="gaW" min="20" max="42" placeholder="예: 32"></label>
+      <label class="f">+ 일수 <input type="number" id="gaD" min="0" max="6" placeholder="예: 4"></label>
+    </div>
+    <div class="grid c3" style="margin-top:14px">
+      <label class="f">이번에 태어난 아기 수
+        <select id="nBabies"><option value="1">1명 (단태)</option><option value="2">2명 (쌍둥이)</option><option value="3">3명 (세쌍둥이)</option></select>
+      </label>
+      <label class="f">이번 출산 이전의 자녀 수 <input type="number" id="prior" min="0" max="10" value="0"></label>
+      <label class="f">최종 퇴원(예정)일 <span style="font-weight:400">— 미정이면 비워두세요</span><input type="date" id="discharge"></label>
+    </div>
+    <div class="babies" id="babyRows"></div>
+    <p class="hint">"NICU 입원"은 긴급한 수술·치료로 <b>출생 후 24시간 이내</b> 신생아중환자실에 입원한 경우를 말합니다.
+    선천성이상은 출생 후 2년 이내 Q코드로 진단받고 입원·수술하는 경우 해당됩니다.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>산모 정보</legend>
+    <div class="grid c2">
+      <label class="f">산모 출생연도 <input type="number" id="momYear" min="1970" max="2010" placeholder="예: 1990"></label>
+    </div>
+    <div style="margin-top:12px;font-size:13.5px;font-weight:600">임신·출산 중 진단받은 고위험 질환 (해당하는 것 모두 선택)</div>
+    <div class="chips" id="riskChips"></div>
+    <p class="hint">다태임신은 태아 수에 따라 자동 선택됩니다. 위 질환으로 <b>입원 치료</b>를 받았다면 고위험 임산부 의료비 지원(최대 300만 원) 대상입니다.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>가구 소득</legend>
+    <div class="grid c2">
+      <label class="f">기준중위소득 구간 (건강보험료 기준)
+        <select id="income">
+          <option value="unknown" selected>잘 모르겠어요</option>
+          <option value="le80">80% 이하</option>
+          <option value="le150">81 ~ 150%</option>
+          <option value="gt150">150% 초과</option>
+        </select>
+      </label>
+      <label class="f">월 가구 소득 (선택, 만원) <input type="number" id="monthlyIncome" min="0" placeholder="예: 300"></label>
+    </div>
+    <p class="hint">소득 구간은 가구원의 <b>건강보험료 본인부담금 합산액</b>으로 판정합니다. 복지로(bokjiro.go.kr) 모의계산 또는 보건소에서 확인하세요.
+    외벌이·휴직 등으로 소득이 줄었다면 실제 구간이 생각보다 낮을 수 있습니다.</p>
+    <div class="chips" style="margin-top:10px">
+      <label class="chip" id="jobChipWrap"><input type="checkbox" id="jobseek">보호자 중 구직·취업준비 중인 분이 있어요</label>
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button class="primary" id="analyze">맞춤 리포트 만들기</button>
+    <button class="ghost" id="loadExample" type="button">가상 예시 불러오기 (32주 쌍둥이 · 강남구)</button>
+    <button class="ghost" id="printBtn" type="button">리포트 인쇄</button>
+  </div>
+</form>
+
+<section id="report" aria-live="polite">
+  <h2 id="rTitle"></h2>
+  <p class="hint" id="rSub"></p>
+  <div class="actions" style="margin:10px 0 0">
+    <button class="ghost" id="icsBtn" type="button">📅 마감일 캘린더 저장 (.ics)</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="sec">
+    <h2>신청 체크리스트 <span style="font-weight:400;font-size:14px;color:var(--ink-soft)">— 마감 임박 순</span></h2>
+    <p class="hint">완료 체크는 이 브라우저에 저장됩니다. 각 항목의 "필요 서류·신청 방법"을 펼쳐 확인하세요.</p>
+    <div class="progress" role="progressbar" aria-label="신청 진행률"><div class="bar" id="pbar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <div id="cards"></div>
+    <details class="hiddenCards" id="naWrap"><summary id="naSummary"></summary><div id="naCards" style="margin-top:10px"></div></details>
+  </div>
+
+  <div class="sec">
+    <h2>성장 로드맵</h2>
+    <div class="tl" id="timeline"></div>
+  </div>
+
+  <div class="note">
+    <b>꼭 확인하세요.</b> 이 리포트는 2026년 강남구 보건소 및 병원 배포 안내문을 바탕으로 한 <b>참고용</b>입니다.
+    지원 금액과 기준은 매년, 수시로 변경될 수 있으니 신청 전 관할 보건소·동주민센터에 확인하세요.
+    강남구 보건소 ☎ 02-3423-7230, 7261 · 서울시 다산콜 ☎ 02-120 · 보건복지상담 ☎ 129
+  </div>
+  <footer class="print-note">이른둥이 지원 내비게이터 — 2026년 안내문 기준 참고용 리포트. 신청 전 관할 기관 확인 필수.</footer>
+</section>
+</div>
+
+<script>
+'use strict';
+/* ---------- 유틸 ---------- */
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+const today = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ const x=new Date(d); x.setMonth(x.getMonth()+n); return x; }
+function addYears(d,n){ const x=new Date(d); x.setFullYear(x.getFullYear()+n); return x; }
+function fmtDate(d){ return d ? `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}` : ''; }
+function fmtWon(n){
+  if(n==null) return '';
+  const man = n/10000;
+  const s = (man % 1 === 0) ? man.toLocaleString('ko-KR') : man.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return s + '만원';
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- 고위험 질환 (19대) ---------- */
+const RISKS = ['조기진통','다태임신','분만관련 출혈','중증 임신중독증','양막 조기파열','태반조기박리','전치태반','절박유산','양수과다·과소증','자궁경부무력증','고혈압','당뇨병','자궁내 성장제한','기타 고위험 질환'];
+
+function buildRiskChips(){
+  $('riskChips').innerHTML = RISKS.map(r =>
+    `<label class="chip"><input type="checkbox" name="risk" value="${esc(r)}">${esc(r)}</label>`).join('');
+  document.querySelectorAll('#riskChips .chip input').forEach(cb =>
+    cb.addEventListener('change', e => e.target.closest('.chip').classList.toggle('on', e.target.checked)));
+}
+function setRisk(name,on){
+  const cb = document.querySelector(`#riskChips input[value="${name}"]`);
+  if(cb){ cb.checked = on; cb.closest('.chip').classList.toggle('on', on); }
+}
+
+/* ---------- 아기 입력 행 ---------- */
+function buildBabyRows(){
+  const n = +$('nBabies').value, prior = +($('prior').value||0);
+  const box = $('babyRows'); const prev = collectBabies();
+  box.innerHTML = '';
+  const ord = ['첫째','둘째','셋째','넷째','다섯째'];
+  for(let i=0;i<n;i++){
+    const o = prior + i;
+    const row = document.createElement('div'); row.className='babyrow';
+    row.innerHTML = `
+      <b>아기 ${i+1} <span style="color:var(--ink-soft);font-weight:500">(${ord[Math.min(o,4)]})</span></b>
+      <label class="f" style="font-weight:500">출생 체중 (g)
+        <input type="number" class="bw" min="300" max="5000" placeholder="예: 1800" value="${prev[i]?.weight ?? ''}"></label>
+      <label class="inline"><input type="checkbox" class="bn" ${prev[i]?.nicu?'checked':''}>24시간 내 NICU 입원</label>
+      <label class="inline"><input type="checkbox" class="bc" ${prev[i]?.congenital?'checked':''}>선천성이상(Q코드) 진단</label>`;
+    box.appendChild(row);
+  }
+  setRisk('다태임신', n>=2);
+}
+function collectBabies(){
+  return [...document.querySelectorAll('.babyrow')].map(r => ({
+    weight: +r.querySelector('.bw').value || null,
+    nicu: r.querySelector('.bn').checked,
+    congenital: r.querySelector('.bc').checked
+  }));
+}
+
+/* ---------- 입력 수집 ---------- */
+function collect(){
+  const bd = $('birthDate').value ? new Date($('birthDate').value+'T00:00:00') : null;
+  const dd = $('discharge').value ? new Date($('discharge').value+'T00:00:00') : null;
+  const prior = +($('prior').value||0);
+  const babies = collectBabies().map((b,i)=>({ ...b, order: prior+i+1 }));
+  return {
+    region: $('region').value, res1y: $('res1y').value,
+    birthDate: bd, discharge: dd,
+    gaW: +$('gaW').value || null, gaD: +$('gaD').value || 0,
+    nBabies: babies.length, prior, babies,
+    momYear: +$('momYear').value || null,
+    risks: [...document.querySelectorAll('#riskChips input:checked')].map(c=>c.value),
+    income: $('income').value,
+    monthlyIncome: +$('monthlyIncome').value || null,
+    jobseek: $('jobseek').checked
+  };
+}
+
+/* ---------- 판정 엔진 ----------
+   각 사업 → { id, title, status(yes|check|no), amount(원, 일시금/바우처 최대),
+   monthly(원), amountText, deadline(Date|null), deadlineText, phase, agency, phone,
+   why[], docs[], how, notes[] } */
+function evaluate(inp){
+  const out = [];
+  const B = inp.birthDate;
+  const inSeoul = inp.region==='gangnam' || inp.region==='seoul';
+  const inGangnam = inp.region==='gangnam';
+  const preterm = inp.babies.filter(b => b.nicu && ((inp.gaW && inp.gaW<37) || (b.weight && b.weight<2500)));
+  const anyPretermByBody = inp.babies.some(b => (inp.gaW && inp.gaW<37) || (b.weight && b.weight<2500));
+  const gnPhone = '02-3423-';
+
+  /* 0. 출생신고 */
+  out.push({ id:'birthreg', title:'출생신고 (모든 지원의 출발점)', status:'yes',
+    amountText:'—', deadline: B?addDays(B,30):null, deadlineText:'출생 후 1개월 이내 (법정 신고 기한)',
+    phase:'now', agency:'주민센터 또는 온라인(전자가족관계등록시스템)', phone:'',
+    why:['첫만남이용권·부모급여·아동수당 등 모든 현금성 지원은 출생신고 후 신청할 수 있습니다.'],
+    docs:['출생증명서(병원 발급)','인증서(온라인 신고 시)'],
+    how:'인터넷 출생신고(efamily.scourt.go.kr) 또는 주민센터 방문. 주민센터에서 출생신고와 첫만남·부모급여·아동수당을 한 번에 신청("행복출산 원스톱")할 수 있습니다.',
+    notes:[] });
+
+  /* 0-1. 병원 서류 준비 */
+  out.push({ id:'hospitaldocs', title:'퇴원 전, 병원에서 서류 미리 챙기기', status:'yes',
+    amountText:'—',
+    deadline: inp.discharge?addDays(inp.discharge,-1):null,
+    deadlineText: inp.discharge?'퇴원 전날 오후 2시까지 담당 간호사에게 신청':'퇴원 전날 오후 2시까지 담당 간호사에게 신청 (당일 발급 불가)',
+    phase:'discharge', agency:'입원 병원 원무팀·담당 간호사', phone:'',
+    why:['의료비 지원 신청에 필요한 서류는 퇴원 시점에 한 번에 챙기는 것이 가장 빠릅니다.'],
+    docs:['진료비 영수증·세부내역서 (퇴원 수납 시 원무팀)','입퇴원확인서 (무인발급기 발급 가능)','출생증명서 (필요 부수만큼 — 신청처마다 1부씩)','진단서·의사소견서 (고위험 임산부·선천성이상아 신청용, 질병명·질병코드 포함)'],
+    how:'퇴원 수일 전 필요한 서류를 확인하고 퇴원 전날 14시까지 담당 간호사에게 신청하세요. 퇴원 당일 신청 시 발급되지 않습니다. 모든 서류는 외래에서도 발급 가능합니다.',
+    notes:['입원 병원의 사회복지팀에 문의하면 의료비 지원 신청을 도와줍니다.'] });
+
+  /* 1. 미숙아 의료비 */
+  {
+    const tiers = preterm.map(b=>{
+      const w=b.weight||9999;
+      if(w<1000) return 20000000;
+      if(w<1500) return 10000000;
+      if(w<2000) return 5000000;
+      return 4000000;
+    });
+    const total = tiers.reduce((a,b)=>a+b,0);
+    const st = preterm.length? 'yes' : (anyPretermByBody?'check':'no');
+    out.push({ id:'preemie-med', title:'미숙아 의료비 지원', status:st,
+      amount: st==='yes'?total:null,
+      amountText: st==='yes' ? `최대 ${fmtWon(total)}` : '출생 24시간 내 NICU 입원 여부 확인 필요',
+      deadline: inp.discharge?addMonths(inp.discharge,6):null,
+      deadlineText: inp.discharge?`최종 퇴원 후 6개월 이내 (${fmtDate(addMonths(inp.discharge,6))}까지)`:'최종 퇴원 후 6개월 이내',
+      phase:'discharge', agency: inGangnam?'강남구보건소 의료비지원실 또는 e보건소·아이마중 앱':'관할 보건소 또는 e보건소·아이마중 앱',
+      phone: inGangnam? gnPhone+'7058':'',
+      why: preterm.map((b,i)=>`아기 ${inp.babies.indexOf(b)+1}: ${b.weight?b.weight+'g':''}${inp.gaW?` · ${inp.gaW}주`:''} → 한도 ${fmtWon(tiers[i])}`)
+        .concat(['치료 목적 의료비의 전액본인부담금·비급여 지원 (100만원 미만 100%, 이상 90%)']),
+      docs:['진료비 영수증·세부내역서','출생증명서','입퇴원확인서','주민등록등본(또는 가족관계증명서)','입금계좌 사본'],
+      how:'아기 퇴원 후 6개월 내 관할 보건소 방문 또는 온라인(e보건소 www.e-health.go.kr, 아이마중 앱) 신청.',
+      notes:['선천성이상(Q코드) 진단 시 아기당 최대 700만원 추가 지원 — 출생 후 2년 이내 진단·입원 시 해당.'] });
+  }
+
+  /* 1-1. 선천성이상아 의료비 */
+  {
+    const cong = inp.babies.filter(b=>b.congenital);
+    if(cong.length){
+      out.push({ id:'congenital-med', title:'선천성이상아 의료비 지원', status:'yes',
+        amount: 7000000*cong.length, amountText:`최대 ${fmtWon(7000000*cong.length)}`,
+        deadline: inp.discharge?addMonths(inp.discharge,6):null,
+        deadlineText:'최종 퇴원 후 6개월 이내',
+        phase:'discharge', agency: inGangnam?'강남구보건소 또는 e보건소·아이마중 앱':'관할 보건소 또는 e보건소·아이마중 앱',
+        phone: inGangnam? gnPhone+'7058':'',
+        why:[`선천성이상(Q코드) 진단 아기 ${cong.length}명 × 최대 700만원`,'출생 후 2년 이내 진단 + 2년 이내 입원·수술 치료가 요건'],
+        docs:['진단서(최종진단, 질병명·질병코드, 진단연월일, 수술날짜)','진료비 영수증·세부내역서','입퇴원확인서','주민등록등본','입금계좌 사본'],
+        how:'미숙아 의료비와 같은 창구(보건소/e보건소/아이마중)에서 신청. 미숙아 지원과 합산 한도가 적용됩니다.',
+        notes:['외모 개선 목적 수술, 일부 질병코드(Q17.0, Q82.8, Q38.1, Q35~Q37 동반 코성형 등)는 제외.'] });
+    }
+  }
+
+  /* 2. 고위험 임산부 의료비 */
+  {
+    const has = inp.risks.length>0;
+    out.push({ id:'highrisk', title:'고위험 임산부 의료비 지원', status: has?'yes':'no',
+      amount: has?3000000:null, amountText: has?'최대 300만원':'19대 고위험 질환 진단 시 해당',
+      deadline: B?addMonths(B,6):null,
+      deadlineText: B?`분만일로부터 6개월 이내 (${fmtDate(addMonths(B,6))}까지)`:'분만일로부터 6개월 이내',
+      phase:'now', agency: inGangnam?'강남구보건소 (소득 무관 지원)':'관할 보건소',
+      phone: inGangnam? gnPhone+'7104':'',
+      why: has?[`해당 질환: ${inp.risks.join(', ')}`,'고위험 질환 입원치료비의 전액본인부담금·비급여의 90% 지원']:[],
+      docs:['진단서(질병명·질병코드 포함)','입퇴원확인서','진료비 영수증·세부내역서','통장 사본','주민등록등본'],
+      how:'분만일로부터 6개월 이내 관할 보건소 신청. 입원 치료비가 지원 대상입니다.',
+      notes: (inp.momYear && B && (B.getFullYear()-inp.momYear)>=35)?['만 35세 이상 고령 임신은 의학적 고위험군이지만, 이 사업의 판정 기준은 19대 질환(다태임신 포함)입니다.']:[] });
+  }
+
+  /* 3. 조산아 외래 본인부담 경감 */
+  out.push({ id:'nhis', title:'조산아·저체중아 외래진료비 본인부담 경감 (5%)', status: anyPretermByBody?'yes':'no',
+    amountText:'외래 본인부담률 5% 내외로 경감 · 5년간',
+    deadline: null, deadlineText:'출생신고 후 바로 신청 — 늦으면 그만큼 손해 (신청 자체는 출생일로부터 5년 이내)',
+    phase:'now', agency:'국민건강보험공단 지사 (홈페이지·앱·방문·팩스)', phone:'1577-1000',
+    why:['37주 미만 조산아·2.5kg 미만 저체중아는 외래 본인부담(통상 42~60%)이 5% 내외로 줄어듭니다.','NICU 퇴원 후 잦은 외래 추적진료 비용을 크게 아낄 수 있어 가장 먼저 신청할 만합니다.'],
+    docs:['신청서','출생증명서(의사 작성)','주민등록등본'],
+    how:'출생신고 후 건강보험공단 지사에 신청. 비급여는 전액 본인부담 유지.',
+    notes:[] });
+
+  /* 4. 산모·신생아 건강관리 (산후도우미) */
+  {
+    const twins = inp.nBabies>=2;
+    const amt = twins?3915000:null;
+    out.push({ id:'doumi', title:'산모·신생아 건강관리 지원 (산후도우미 바우처)', status:'yes',
+      amount: amt,
+      amountText: twins?`정부지원 ${fmtWon(amt)} (쌍태아·인력2명·통합형·표준 15일 기준)`:'소득 유형별 정부지원 (가격표 기준)',
+      deadline: B?addDays(B,60):null,
+      deadlineText: B?`출산일로부터 60일 이내 신청 (${fmtDate(addDays(B,60))}까지)`:'출산예정일 40일 전 ~ 출산일로부터 60일',
+      phase:'now', agency:'복지로 온라인 또는 산모 주소지 관할 보건소', phone: inGangnam? gnPhone+'7230, 7261':'',
+      why: twins?['쌍태아는 인력 2명 유형 이용 가능 (기준중위소득 150% 이하: B-통합-②형)','서비스는 출생일로부터 90일 이내 완료 (미숙아 입원 시 퇴원일 기준 적용 여부를 보건소에 확인)']:['소득 유형에 따라 본인부담금이 달라집니다.'],
+      docs:['임신확인서 또는 출생증명서','산모 신분증','국민행복카드 (바우처 수급용)','건강보험료 납부확인서(소득 판정)'],
+      how:'복지로(bokjiro.go.kr) → 사회서비스 전자바우처 → 산모·신생아 건강관리지원 신청 후 제공기관과 직접 계약. 본인부담금은 계좌이체 또는 유사산업 바우처 카드와 다른 카드로 결제해야 강남구 환급이 가능합니다.',
+      notes:['⚠ 아기가 NICU 입원 중이면 서비스 개시가 어려우므로, 신청 기한 예외 적용을 반드시 보건소에 문의하세요.'] });
+  }
+
+  /* 5. 강남구 산후건강관리비용 환급 */
+  if(inGangnam){
+    const amt = 1000000*inp.nBabies;
+    const st = inp.res1y==='no' ? 'no' : (inp.res1y==='unknown'?'check':'yes');
+    out.push({ id:'gn-refund', title:'강남구 산후건강관리비용 지원 (본인부담금 환급)', status:st,
+      amount: st==='yes'?amt:null,
+      amountText:`신생아 1명당 최대 100만원 → 최대 ${fmtWon(amt)} 현금`,
+      deadline: B?addYears(B,1):null,
+      deadlineText: B?`출생일로부터 1년 이내 (${fmtDate(addYears(B,1))}까지)`:'출생일로부터 1년 이내',
+      phase:'year1', agency:'정부24 온라인 또는 강남구보건소 방문·등기우편', phone: gnPhone+'7230, 7261',
+      why:['산후도우미(정부형) 이용 시 낸 본인부담금을 현금으로 돌려받는 사업',
+        st==='check'?'거주 요건 확인 필요: 출생일 기준 1년 전부터 부 또는 모가 주민등록상 강남구 계속 거주':'출생일 기준 1년 전부터 부 또는 모 강남구 계속 거주 요건 충족'],
+      docs:['제공기관 계약서·제공기록지','결제 확인 서류(이체확인증 또는 카드영수증)','신청일 기준 주민등록등본(주소 변동 이력 포함)','산모 명의 통장 사본(방문 신청 시)'],
+      how:'산후도우미 서비스 이용 종료 후 신청. 접수일로부터 한 달 이내 산모 통장으로 입금됩니다.',
+      notes:['서울시 산후조리경비 바우처로 산모·신생아 건강관리 본인부담금을 결제하면 이 환급에서 제외되니, 본인부담금은 다른 카드/이체로 결제하세요.'] });
+  }
+
+  /* 6. 서울시 산모 산후조리경비 */
+  if(inSeoul){
+    out.push({ id:'seoul-sanhujori', title:'서울시 산모 산후조리경비 (100만원 바우처)', status:'yes',
+      amount:1000000, amountText:'산모 100만원 바우처',
+      deadline: B?addDays(B,60):null,
+      deadlineText: B?`출산 후 60일 이내 신청 (${fmtDate(addDays(B,60))}까지) — 가장 급한 기한!`:'출산 후 60일 이내 신청',
+      phase:'now', agency:'관할 동주민센터 방문 또는 온라인(몽땅정보만능키)', phone: inGangnam? gnPhone+'7230, 7103':'02-120',
+      why:['신청일 기준 서울시 거주 + 아기 서울시 출생신고 요건','의약품·건강식품·한약조제·산후 운동프로그램 등 산후조리 관련 업종에서 사용'],
+      docs:['산모 신분증','산모 명의 카드 (협약 제휴 카드인지 확인 필요)'],
+      how:'출생신고 후 동주민센터 또는 몽땅정보만능키(umppa.seoul.go.kr)에서 신청. 사용기한은 출산일로부터 1년.',
+      notes:['국민행복카드 사용 시 첫만남이용권이 우선 차감될 수 있으니 카드 사용 순서를 확인하세요.'] });
+  }
+
+  /* 7. 첫만남이용권 */
+  {
+    const amt = inp.babies.reduce((a,b)=> a + (b.order===1?2000000:3000000), 0);
+    out.push({ id:'firstmeet', title:'첫만남이용권', status:'yes',
+      amount:amt, amountText:`${fmtWon(amt)} 바우처 (첫째 200만·둘째 이상 300만)`,
+      deadline:null, deadlineText:'출생신고 후 바로 신청 · 바우처 사용기한 출생일로부터 1년',
+      phase:'now', agency:'관할 동주민센터 또는 복지로·정부24', phone:'',
+      why: inp.babies.map(b=>`${b.order}째 아기 → ${b.order===1?'200만원':'300만원'}`),
+      docs:['보호자 신분증','국민행복카드'],
+      how:'출생신고와 함께 "행복출산 원스톱"으로 신청하면 편합니다. 국민행복카드 바우처 포인트로 지급(일회성).',
+      notes:[] });
+  }
+
+  /* 8. 강남구 출산양육지원금 */
+  if(inGangnam){
+    const per = o => o===1?2000000 : o===2?2000000 : o===3?3000000 : 5000000;
+    const amt = inp.babies.reduce((a,b)=>a+per(b.order),0);
+    const st = inp.res1y==='no'?'check':(inp.res1y==='unknown'?'check':'yes');
+    out.push({ id:'gn-grant', title:'강남구 출산양육지원금', status:st,
+      amount: st==='yes'?amt:null,
+      amountText:`${fmtWon(amt)} (첫째 200만·둘째 200만·셋째 300만·넷째 이상 500만)`,
+      deadline:null, deadlineText:'출생신고 시 동주민센터에서 신청',
+      phase:'now', agency:'관할 동주민센터', phone:'',
+      why:[ inp.babies.map(b=>`${b.order}째 ${fmtWon(per(b.order))}`).join(' + '),
+        '출생신고일 포함 강남구 1년 이상 거주한 보호자 요건' ],
+      docs:['보호자 신분증','주민등록초본(거주 기간 확인)'],
+      how:'동주민센터에서 신청. 신청 당시 거주 1년 미만이면 1년 경과 후 지급됩니다.',
+      notes: st!=='yes'?['거주 1년 미만이어도 신청은 해두세요 — 1년 경과 후 지급받을 수 있습니다.']:[] });
+  }
+
+  /* 9. 부모급여 */
+  {
+    const m = 1000000*inp.nBabies;
+    out.push({ id:'parental', title:'부모급여', status:'yes',
+      monthly:m, amountText:`월 ${fmtWon(m)} (0~11개월, 아기당 100만) → 12~23개월 월 ${fmtWon(500000*inp.nBabies)}`,
+      deadline: B?addDays(B,60):null,
+      deadlineText: B?`출생 후 60일 이내 신청 시 출생월부터 소급 (${fmtDate(addDays(B,60))}까지)`:'출생 후 60일 이내 신청 시 출생월부터 소급',
+      phase:'now', agency:'관할 동주민센터 또는 복지로', phone:'',
+      why:['어린이집 미이용 시 현금 지급, 이용 시 보육료 바우처와 차액 지급'],
+      docs:['보호자 신분증','아동 명의 또는 보호자 계좌'],
+      how:'행복출산 원스톱 또는 복지로에서 아동수당과 함께 신청.',
+      notes:[] });
+  }
+
+  /* 10. 아동수당 */
+  {
+    const m = 100000*inp.nBabies;
+    out.push({ id:'childallow', title:'아동수당', status:'yes',
+      monthly:m, amountText:`월 ${fmtWon(m)} (아기당 10만원 · 95개월 미만 · 소득 무관)`,
+      deadline: B?addDays(B,60):null,
+      deadlineText:'출생 후 60일 이내 신청 시 출생월부터 소급',
+      phase:'now', agency:'관할 동주민센터 또는 복지로', phone:'',
+      why:[], docs:['보호자 신분증','입금 계좌'],
+      how:'부모급여와 함께 신청하면 됩니다.',
+      notes:[] });
+  }
+
+  /* 11. 전기요금 할인 */
+  out.push({ id:'electric', title:'출산가구 전기요금 30% 할인', status:'yes',
+    amountText:'월 최대 16,000원 한도 · 출생일로부터 3년',
+    deadline:null, deadlineText:'언제든 신청 가능 (신청한 달부터 적용되니 빨리!)',
+    phase:'now', agency:'한국전력 고객센터', phone:'국번 없이 123',
+    why:[], docs:['주민등록등본(아기 등재 확인)'],
+    how:'한전 123 전화 또는 한전:ON 홈페이지·앱에서 "출산가구 요금 할인" 신청. 아파트 관리사무소 수납 세대는 관리사무소에도 알려주세요.',
+    notes:[] });
+
+  /* 12. 생애초기 건강관리 (간호사 방문) */
+  out.push({ id:'earlylife', title:'생애초기 건강관리 (간호사 가정방문)', status:'yes',
+    amountText:'영유아 간호사 방문 서비스 (무료)',
+    deadline:null, deadlineText:'출산 후 4~6주 이내 1회 — 전화 예약 필수',
+    phase:'discharge', agency: inGangnam?'강남구보건소':'거주지 보건소 (시행 여부 확인)', phone: inGangnam? gnPhone+'7058':'',
+    why:['이른둥이는 퇴원 후 가정 돌봄 적응이 특히 중요합니다. 간호사가 발육·수유·환경을 점검해 줍니다.'],
+    docs:[],
+    how:'보건소에 전화 예약. NICU 퇴원 시점 기준으로 방문 일정을 협의하세요.',
+    notes:[] });
+
+  /* 13. 저소득층 기저귀·조제분유 */
+  {
+    const multi = (inp.prior + inp.nBabies) >= 2;
+    let st='no', why=[];
+    if(inp.income==='le80' && multi){ st='yes'; why=['다자녀(둘째아 이상) 가정 + 기준중위소득 80% 이하 요건 충족 가능']; }
+    else if(inp.income==='unknown' && multi){ st='check'; why=['다자녀(둘째아 이상) 요건은 충족 — 소득(중위 80% 이하) 판정 필요']; }
+    else if(multi){ st='check'; why=['수급자·차상위·한부모 가정이거나 장애인 가구라면 소득 기준이 달라질 수 있습니다']; }
+    out.push({ id:'diapers', title:'저소득층 기저귀·조제분유 지원', status:st,
+      amountText:'2세 미만 영아 기저귀(+조제분유) 구매비 지원',
+      deadline:null, deadlineText:'아기가 2세 되기 전까지 신청 가능',
+      phase:'year1', agency: inGangnam?'강남구보건소':'거주지 보건소', phone: inGangnam? gnPhone+'7230':'',
+      why, docs:['주민등록등본','소득 증빙(건강보험료 납부확인서 등)'],
+      how:'보건소 또는 복지로에서 신청. 국민행복카드 바우처로 지급.',
+      notes:['소득 기준은 매년 변동됩니다. 외벌이 전환 등으로 건보료가 낮아졌다면 꼭 판정을 받아보세요.'] });
+  }
+
+  /* 14. 유축기 대여 */
+  if(inGangnam){
+    out.push({ id:'pump', title:'유축기 무료 대여', status:'yes',
+      amountText:'유축기 대여 (강남구민 출산 가정)',
+      deadline:null, deadlineText:'출산 후 신청 — NICU 수유 준비에 바로 유용',
+      phase:'now', agency:'강남구보건소', phone: gnPhone+'7225',
+      why:['NICU 입원 중에는 직접 수유가 어려워 유축이 필수입니다.'],
+      docs:['유축기 대여 신청서·개인정보동의서(강남구보건소 홈페이지 다운로드)','신분증 사본','주민등록등본','출생증명서'],
+      how:'신청 전 강남구보건소 홈페이지에서 이메일 주소 확인 후 이메일 신청. 산모나 배우자 주민등록 주소 기준.',
+      notes:[] });
+  }
+
+  /* 15. 모유수유 클리닉 */
+  if(inGangnam){
+    out.push({ id:'lactation', title:'모유수유 클리닉', status:'yes',
+      amountText:'수유 상담·교육 (강남구민 출산 후)',
+      deadline:null, deadlineText:'상시 — 통합예약으로 신청',
+      phase:'discharge', agency:'강남구보건소 홈페이지 → 통합민원 → 통합예약', phone: gnPhone+'7261',
+      why:[], docs:[], how:'보건소 통합예약에서 신청.', notes:[] });
+  }
+
+  /* 16. 선천성대사이상 검사비 */
+  out.push({ id:'metabolic', title:'선천성대사이상 선별·확진 검사비 지원', status:'yes',
+    amountText:'선별검사비 소득 무관 지원 · 환아 의료비/특수식이 지원',
+    deadline:null, deadlineText:'신생아기 검사 — 병원에서 이미 했는지 확인',
+    phase:'discharge', agency: inGangnam?'강남구보건소 의료비지원실':'거주지 보건소', phone: inGangnam? gnPhone+'7230, 7261':'',
+    why:[], docs:['검사비 영수증','주민등록등본'],
+    how:'검사 후 영수증으로 보건소에 청구.', notes:[] });
+
+  /* 17. 난청 검사비·보청기 */
+  out.push({ id:'hearing', title:'난청 청각 검사비·보청기 지원', status:'check',
+    amountText:'만 5세(60개월) 미만 영유아 대상',
+    deadline: B?addMonths(B,60):null, deadlineText:'만 5세 미만 — 신생아 청각선별검사 재검 시 확인',
+    phase:'later', agency: inGangnam?'강남구보건소':'거주지 보건소', phone: inGangnam? gnPhone+'7230, 7261':'',
+    why:['청각선별검사에서 재검 판정을 받은 경우 확진 검사비를 지원받을 수 있습니다.'],
+    docs:[], how:'보건소 문의.', notes:[] });
+
+  /* 18. 발달 정밀검사비 */
+  out.push({ id:'devscreen', title:'발달 정밀검사비 지원', status:'check',
+    amountText:'영유아검진 심화평가 권고 시 정밀검사비 지원',
+    deadline:null, deadlineText:'영유아 건강검진 이후 (생후 14일부터 정기 검진)',
+    phase:'later', agency: inGangnam?'강남구보건소':'거주지 보건소', phone: inGangnam? gnPhone+'7166, 7167':'',
+    why:['이른둥이는 교정연령 기준으로 발달을 추적합니다. 검진에서 심화평가 권고 시 의료수급권자·건강보험료 하위 80% 이하 가구에 검사비를 지원합니다.'],
+    docs:[], how:'영유아검진 결과지를 가지고 보건소 문의.', notes:[] });
+
+  /* 19. 가정양육수당 */
+  out.push({ id:'homecare', title:'가정양육수당', status:'yes',
+    amountText:`월 ${fmtWon(100000*inp.nBabies)} (24~85개월 · 어린이집/유치원 미이용 시)`,
+    deadline:null, deadlineText:'아기가 24개월이 되는 시점부터',
+    phase:'later', agency:'관할 동주민센터 또는 복지로', phone:'',
+    why:['부모급여(0~23개월)가 끝난 뒤 가정보육을 계속하면 이어서 받습니다.'],
+    docs:[], how:'복지로에서 신청.', notes:[] });
+
+  /* 20. 서울형 아이돌봄비 */
+  if(inSeoul){
+    const st = inp.income==='gt150'?'no':(inp.income==='unknown'?'check':'yes');
+    out.push({ id:'seoulcare', title:'서울형 아이돌봄비', status:st,
+      amountText: inp.nBabies>=2?`월 45만원 (영아 2명 기준 · 24~36개월)`:`월 30만원 (24~36개월)`,
+      deadline:null, deadlineText:'아기가 24개월이 되는 시점부터 (양육 공백 발생 시)',
+      phase:'later', agency:'서울시 몽땅정보만능키', phone:'02-120',
+      why:['기준중위소득 150% 이하 + 조부모 등 돌봄으로 양육 공백이 발생한 가정 대상'],
+      docs:[], how:'몽땅정보만능키(umppa.seoul.go.kr)에서 신청.', notes:[] });
+  }
+
+  /* 21. 구직 보호자 참고 */
+  if(inp.jobseek){
+    out.push({ id:'jobseek', title:'(참고) 구직·취업준비 보호자 지원', status:'check',
+      amountText:'국민취업지원제도 · 자치구 취업 프로그램',
+      deadline:null, deadlineText:'—',
+      phase:'now', agency:'고용센터 (고용24)', phone:'국번 없이 1350',
+      why:['국민취업지원제도 참여 중이라면 구직촉진수당 등과 육아 지원금의 소득 산정 관계를 고용센터에 확인하세요.','이 항목은 첨부 안내문 범위 밖의 참고 정보입니다.'],
+      docs:[], how:'고용24(work24.go.kr)와 관할 고용센터에서 확인.', notes:[] });
+  }
+
+  return out;
+}
+
+/* ---------- 렌더링 ---------- */
+let LS_KEY = 'preemie-checks';
+function loadChecks(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'{}'); }catch(e){ return {}; } }
+function saveChecks(c){ try{ localStorage.setItem(LS_KEY, JSON.stringify(c)); }catch(e){} }
+
+function urgency(b){
+  if(!b.deadline) return null;
+  return Math.ceil((b.deadline - today())/DAY);
+}
+function render(inp, benefits){
+  const rep = $('report');
+  const active = benefits.filter(b=>b.status!=='no');
+  const hidden = benefits.filter(b=>b.status==='no');
+
+  /* 제목 */
+  const regionName = {gangnam:'서울 강남구',seoul:'서울시',other:'거주 지역'}[inp.region];
+  const gaTxt = inp.gaW? `${inp.gaW}주${inp.gaD?'+'+inp.gaD:''} 출생` : '';
+  const nTxt = inp.nBabies>=2? `${['','','쌍둥이','세쌍둥이'][inp.nBabies]}` : '아기';
+  $('rTitle').textContent = `${regionName} · ${gaTxt} ${nTxt} 가정 맞춤 리포트`;
+  $('rSub').textContent = `기준일 ${fmtDate(today())} · 신청 가능 ${active.filter(b=>b.status==='yes').length}건 · 확인 필요 ${active.filter(b=>b.status==='check').length}건`;
+
+  /* 타일 */
+  const lump = active.filter(b=>b.status==='yes'&&b.amount).reduce((a,b)=>a+b.amount,0);
+  const monthly = active.filter(b=>b.status==='yes'&&b.monthly).reduce((a,b)=>a+b.monthly,0);
+  const urgent30 = active.filter(b=>{const d=urgency(b);return d!=null&&d>=0&&d<=30;}).length;
+  const checks = active.filter(b=>b.status==='check').length;
+  $('tiles').innerHTML = `
+    <div class="tile a"><div class="n">${fmtWon(lump)}</div><div class="l">일시금·바우처 예상 최대 합계</div></div>
+    <div class="tile a"><div class="n">${fmtWon(monthly)}</div><div class="l">매월 수령액 (첫 해 기준)</div></div>
+    <div class="tile u"><div class="n">${urgent30}건</div><div class="l">마감 30일 이내 신청</div></div>
+    <div class="tile"><div class="n">${checks}건</div><div class="l">자격 확인 필요</div></div>`;
+
+  /* 정렬: 마감 임박 순. 기한 없는 항목은 단계별 가중치로 사이에 배치
+     (now→60일 직후, discharge→퇴원 무렵, year1→첫돌 무렵, later→맨 뒤) */
+  const pseudo = {now:61, discharge:120, year1:360, later:1900};
+  const sortKey = b => { const d=urgency(b); return d!=null? d : pseudo[b.phase]; };
+  active.sort((a,b)=> sortKey(a)-sortKey(b));
+
+  const checksState = loadChecks();
+  const cardHTML = b => {
+    const d = urgency(b);
+    let cls='g', badge='';
+    if(b.status==='check'){ cls='c'; badge=`<span class="badge w">확인 필요</span>`; }
+    if(d!=null){
+      if(d<0){ cls='u'; badge+=`<span class="badge m">기한 경과 — 예외 문의</span>`; }
+      else if(d<=14){ cls='u'; badge+=`<span class="badge u">D-${d}</span>`; }
+      else if(d<=45){ cls= b.status==='check'?'c':'w'; badge+=`<span class="badge w">D-${d}</span>`; }
+      else { badge+=`<span class="badge g">D-${d}</span>`; }
+    } else if(b.phase==='later'){ badge+=`<span class="badge m">나중에</span>`; }
+    const done = !!checksState[b.id];
+    return `<div class="card ${cls}${done?' done':''}" data-id="${b.id}">
+      <div class="t">${badge}<h3>${esc(b.title)}</h3>
+        ${b.amount||b.monthly?`<span class="amount">${b.monthly?'월 '+fmtWon(b.monthly):fmtWon(b.amount)}</span>`:''}</div>
+      <div class="meta"><b>${esc(b.amountText||'')}</b></div>
+      <div class="meta">⏱ ${esc(b.deadlineText||'')}</div>
+      <div class="meta">📍 ${esc(b.agency||'')}${b.phone?` · ☎ ${esc(b.phone)}`:''}</div>
+      ${b.why&&b.why.length?`<ul class="why">${b.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+      ${(b.docs&&b.docs.length)||b.how?`<details><summary>필요 서류 · 신청 방법</summary>
+        ${b.docs&&b.docs.length?`<ul>${b.docs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+        ${b.how?`<p style="margin:6px 0 0">${esc(b.how)}</p>`:''}</details>`:''}
+      ${b.notes&&b.notes.length?b.notes.map(n=>`<div class="meta" style="color:var(--warn)">※ ${esc(n)}</div>`).join(''):''}
+      <div class="doneRow"><label><input type="checkbox" class="doneCb" ${done?'checked':''}>신청 완료</label></div>
+    </div>`;
+  };
+  $('cards').innerHTML = active.map(cardHTML).join('');
+  $('naSummary').textContent = `해당하지 않는 사업 ${hidden.length}건 보기`;
+  $('naWrap').style.display = hidden.length?'':'none';
+  $('naCards').innerHTML = hidden.map(b=>`<div class="card" style="opacity:.6"><div class="t"><span class="badge m">해당 없음</span><h3>${esc(b.title)}</h3></div><div class="meta">${esc(b.amountText||'')}</div></div>`).join('');
+
+  document.querySelectorAll('.doneCb').forEach(cb=>cb.addEventListener('change',e=>{
+    const card = e.target.closest('.card'); const id = card.dataset.id;
+    const st = loadChecks(); st[id]=e.target.checked; saveChecks(st);
+    card.classList.toggle('done', e.target.checked);
+    updateProgress();
+  }));
+  CURRENT = active;
+  updateProgress();
+
+  /* 타임라인 */
+  const phases = [
+    {k:'now', when:'출생 ~ 60일', t:'신고와 신청의 골든타임', d:'출생신고와 동시에 현금성 지원을 한 번에 신청하고, 60일 마감(서울시 산후조리경비·산후도우미·부모급여 소급)을 지키는 시기'},
+    {k:'discharge', when:'NICU 퇴원 전후', t:'병원 서류와 의료비 지원', d:'퇴원 전날까지 서류를 챙기고, 퇴원 후 6개월 내 미숙아 의료비를 신청하는 시기'},
+    {k:'year1', when:'첫돌까지', t:'환급과 생활 지원', d:'산후도우미 본인부담금 환급(강남구), 기저귀·조제분유 등 1년 기한 사업을 챙기는 시기'},
+    {k:'later', when:'그 이후 (~5세)', t:'성장 추적과 후속 지원', d:'교정연령 기준 발달 추적, 24개월부터의 수당 전환을 준비하는 시기'}
+  ];
+  $('timeline').innerHTML = phases.map(p=>{
+    const items = active.filter(b=>b.phase===p.k);
+    if(!items.length) return '';
+    return `<div class="ph"><div class="when">${esc(p.when)}</div><h3>${esc(p.t)}</h3>
+      <p class="hint" style="margin:0 0 6px">${esc(p.d)}</p>
+      <ol>${items.map(b=>{
+        const d=urgency(b);
+        return `<li><b>${esc(b.title)}</b>${d!=null&&d>=0?` — ${fmtDate(b.deadline)}까지`:''}</li>`;
+      }).join('')}</ol></div>`;
+  }).join('');
+
+  rep.style.display='block';
+  rep.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- 진행률 ---------- */
+let CURRENT = null;
+function updateProgress(){
+  if(!CURRENT) return;
+  const st = loadChecks();
+  const done = CURRENT.filter(b=>st[b.id]).length;
+  const pct = CURRENT.length? Math.round(done/CURRENT.length*100) : 0;
+  $('pbar').style.width = pct+'%';
+  $('ptext').textContent = `신청 완료 ${done} / ${CURRENT.length}건 (${pct}%)`;
+}
+
+/* ---------- 캘린더(.ics) 내보내기 ---------- */
+function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+function exportICS(){
+  if(!CURRENT){ alert('먼저 "맞춤 리포트 만들기"를 눌러주세요.'); return; }
+  const items = CURRENT.filter(b=>b.deadline && urgency(b)>=0);
+  if(!items.length){ alert('캘린더에 담을 미래 마감일이 없습니다.'); return; }
+  const pad = n=>String(n).padStart(2,'0');
+  const d8 = d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  const now = new Date();
+  const stamp = `${d8(now)}T${pad(now.getHours())}${pad(now.getMinutes())}00`;
+  const events = items.map(b=>[
+    'BEGIN:VEVENT',
+    `UID:${b.id}-${d8(b.deadline)}@preemie-navigator`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${d8(b.deadline)}`,
+    `SUMMARY:${icsEsc('[신청 마감] '+b.title)}`,
+    `DESCRIPTION:${icsEsc((b.deadlineText||'')+' / 신청처: '+(b.agency||'')+(b.phone?' ☎'+b.phone:''))}`,
+    'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY',
+    `DESCRIPTION:${icsEsc(b.title+' 신청 마감 7일 전')}`,'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n')).join('\r\n');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//preemie-navigator//KO','CALSCALE:GREGORIAN',events,'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  a.download = '이른둥이-신청마감일.ics';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- 이벤트 ---------- */
+buildRiskChips();
+buildBabyRows();
+$('nBabies').addEventListener('change', buildBabyRows);
+$('prior').addEventListener('change', buildBabyRows);
+$('jobseek').addEventListener('change', e=>$('jobChipWrap').classList.toggle('on', e.target.checked));
+
+$('analyze').addEventListener('click', ()=>{
+  const inp = collect();
+  if(!inp.birthDate){ $('birthDate').reportValidity(); $('birthDate').focus(); return; }
+  LS_KEY = 'preemie-checks-' + ($('birthDate').value||'');
+  render(inp, evaluate(inp));
+});
+
+$('printBtn').addEventListener('click', ()=>window.print());
+$('icsBtn').addEventListener('click', exportICS);
+
+/* 가상의 데모 시나리오입니다. 특정 가정의 실제 정보가 아닙니다. */
+$('loadExample').addEventListener('click', ()=>{
+  const b = addDays(today(),-10);
+  $('region').value='gangnam'; $('res1y').value='unknown';
+  $('birthDate').value = b.toISOString().slice(0,10);
+  $('gaW').value=32; $('gaD').value=0;
+  $('nBabies').value='2'; $('prior').value=0; buildBabyRows();
+  const rows=[...document.querySelectorAll('.babyrow')];
+  rows[0].querySelector('.bw').value=1650; rows[0].querySelector('.bn').checked=true;
+  rows[1].querySelector('.bw').value=2100; rows[1].querySelector('.bn').checked=true;
+  $('momYear').value=1990;
+  $('income').value='unknown'; $('monthlyIncome').value='';
+  $('jobseek').checked=false; $('jobChipWrap').classList.remove('on');
+  $('analyze').click();
+});
+</script>
+<!-- ARTIFACT-END -->
+</body>
+</html>
