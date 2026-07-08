@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sunq0806-tech.github.io/oh-my-claudecode/sitemap.xml
